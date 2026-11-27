@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # 启动一个已构建的包：nx2a-run.sh <包目录>（默认库目录里第一个）
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/nx2a-env.sh"
