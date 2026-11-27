@@ -20,12 +20,13 @@ porter/ nxnative/ pylibs/         # porter 代码 + 依赖（宿主机 python3 �
 bin/nx2a-env.sh                   # 运行环境
 ```
 
-## 构建
+## 构建（DroidSpaces 容器内）
 
 ```sh
-./scripts/assemble.sh [SRC] [DST]
-# SRC 默认 /opt 的 AppImage pack usr 目录（DroidDeck 上）
-# 产物：dist/nx2a-dd-payload.tar.gz
+# 1) payload 组件经 /sdcard 桥进容器解到 /opt/nx2a（见 scripts/droidspaces-setup.sh 头注释）
+# 2) 数据准备 + 全 7 阶段移植：
+droidspaces run -- sh /opt/setup.sh      # scripts/droidspaces-setup.sh
+# 产物：/opt/nx2a-data/library/<游戏>-data；经 /sdcard 桥回启动器库页
 ```
 
 ## 验证
