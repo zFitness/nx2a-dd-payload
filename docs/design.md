@@ -76,3 +76,14 @@ FEX/x64-.NET 路线与 rootfs-借驻路线均放弃。定论：
 hook off（不需要）+ 系统 python + LD_LIBRARY_PATH=pylibs + pack 原样。
 adb root 树运行全 7 阶段 ✓（maliao1 包落库）；会话内点击构建不可解（见上表），
 待 DroidDeck 修复（自家 python + 自家 hook 的 Bus error 证据已备）或 root 侧常驻构建服务。
+
+## DroidSpaces 容器验证（最终交付形态）
+
+2026-11-27 深夜：整个 payload 在 DroidSpaces 容器（Ubuntu 26.04 root 容器，
+`/data/local/Droidspaces`）内**原生全速**完成全 7 阶段（全新无缓存）：
+extract 1.3GB / rewrite / shader split / 12,691 Vulkan 着色器翻译 / clang 181 源 /
+pack 0.1GB，总耗时 ≈ 60 秒，exit=0。包经 FUSE 桥回启动器库页 ✓。
+
+容器内运行方式：系统 python 3.14 + 容器 glibc 2.43 + payload 二进制（2.41 构建 ⊂
+兼容）+ 容器自带 Vulkan 栈（sysroot 只放链接件）。见 scripts/assemble.sh 与
+runtime/nx2a-env.sh（容器与普通 Linux 盒子同一套）。
