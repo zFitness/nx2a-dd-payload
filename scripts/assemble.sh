@@ -27,10 +27,16 @@ cp -a "$SRC/toolchain/bin"   "$DST/toolchain/bin"
 cp -a "$SRC/toolchain/lib"   "$DST/toolchain/lib"
 cp -a "$SRC/toolchain/glibc" "$DST/toolchain/glibc"
 # Vulkan 链接件进 sysroot：链接期 -lvulkan 用它；运行期用宿主机自己的 Vulkan 栈。
+# 来源：VULKAN_SO 覆盖 > 宿主机 /usr/lib > 跳过（宿主机须自有 libvulkan）。
 mkdir -p "$DST/toolchain/glibc/usr/lib/aarch64-linux-gnu"
-cp -a /usr/lib/aarch64-linux-gnu/libvulkan.so.1 \
-      "$DST/toolchain/glibc/usr/lib/aarch64-linux-gnu/libvulkan.so.1"
-ln -sf libvulkan.so.1 "$DST/toolchain/glibc/usr/lib/aarch64-linux-gnu/libvulkan.so"
+VK_SO=${VULKAN_SO:-/usr/lib/aarch64-linux-gnu/libvulkan.so.1}
+if [ -f "$VK_SO" ]; then
+  cp -a "$VK_SO" "$DST/toolchain/glibc/usr/lib/aarch64-linux-gnu/libvulkan.so.1"
+  ln -sf libvulkan.so.1 "$DST/toolchain/glibc/usr/lib/aarch64-linux-gnu/libvulkan.so"
+  echo "vulkan link pair: $VK_SO"
+else
+  echo "WARN: no libvulkan at $VK_SO — sysroot 需自带，-lvulkan 链接将失败"
+fi
 
 # ---- dotnet runtime + cs-tools + porter ---------------------------------------
 cp -a "$SRC/dotnet" "$DST/dotnet"
