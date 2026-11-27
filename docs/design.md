@@ -87,3 +87,20 @@ pack 0.1GB，总耗时 ≈ 60 秒，exit=0。包经 FUSE 桥回启动器库页 �
 容器内运行方式：系统 python 3.14 + 容器 glibc 2.43 + payload 二进制（2.41 构建 ⊂
 兼容）+ 容器自带 Vulkan 栈（sysroot 只放链接件）。见 scripts/assemble.sh 与
 runtime/nx2a-env.sh（容器与普通 Linux 盒子同一套）。
+
+
+## 里程碑 0：显示 + GPU 链贯通（SDL3 + Vulkan，已实证）
+
+容器内（Ubuntu 26.04 + anland Wayland 桥 + Mesa freedreno + /dev/dri/renderD128）：
+`probe/sdl3_vk_clear.c` —— SDL3 wayland 窗口 + Vulkan swapchain 清屏 180 帧，exit=0。
+
+- 窗口/表面：SDL3 wayland（`WAYLAND_DISPLAY=wayland-0`，`XDG_RUNTIME_DIR=/run/user/1000`，
+  socket 由 anland 桥提供，uid 1000）
+- GPU：`gpu: Adreno (TM) 830v1`（Mesa freedreno ICD + render node，原生渲染，非 virgl）
+- 坑：①Ubuntu 26.04 的 libvulkan-dev 头文件缺 KHR surface 枚举项（Vulkan-Headers 新版
+  拆分所致）→ 用 nxnative vendored 头（但注意 vendored 头也缺
+  `VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_KHR` = 公开稳定值 1000000000，缺项自行补 define）
+  ②Wayland 的 `currentExtent` = 0xFFFFFFFF → 必须回退用 SDL 窗口尺寸
+  ③SDL3 的 `SDL_Vulkan_GetInstanceExtensions` 直接返回数组（与 SDL2 双调用不同）
+- 编译器：容器 apt gcc 15（payload clang 在容器内 cc1 段错误，未解，不影响交付线——
+  port 编译用的 payload clang 在容器里正常（stage 6 ✓），单跑 cc1 前端才崩）
