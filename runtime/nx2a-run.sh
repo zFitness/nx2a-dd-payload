@@ -12,4 +12,7 @@ done < env.txt
 export DM_ROOT="$PACK"
 [ -n "${DM_LANG:-}" ] && export DM_LANG
 mkdir -p "$PACK/run/platform/temp"
-exec -a game "$PACK/host/dmhost" "$PACK"
+# dmhost 的参数 = 重写产物目录（<模块>.fixups.tsv 所在处）；数据根走 DM_ROOT env
+MODS=$(ls -d ${NX2A_WORK:-/opt/nx2a-data/work}/*_build/android/patched_* 2>/dev/null | head -1)
+[ -d "$MODS" ] || { echo "no patched modules dir (先跑 nx2a-build/移植)"; exit 1; }
+exec -a game "$PACK/host/dmhost" "$MODS"
