@@ -1,12 +1,12 @@
 # nx2a-dd-payload
 
-DroidDeck（以及任何 aarch64 Linux）上 nx2androidX 启动器的**构建 payload**：
+DroidSpaces 容器（以及任何 aarch64 Linux）上 nx2androidX 启动器的**构建 payload**：
 普通 aarch64 Linux 程序的集合——clang 交叉工具链 + glibc sysroot + .NET runtime +
 cs-tools + porter，解压即用，无 rootfs 运行时、无 PT_INTERP 改写、无 seccomp 补丁。
 
 运行时依赖宿主机的：glibc ≥ 2.41（trixie 构建）、`/lib/ld-linux-aarch64.so.1`、
 python3 ≥ 3.11、Vulkan 栈（链接期用 sysroot 里的 `libvulkan`，运行期用宿主机自己的）。
-DroidDeck 的 Ubuntu（glibc 2.43 + 自带 Vulkan）✓。
+DroidSpaces 容器的 Ubuntu（glibc 2.43 + freedreno Vulkan）✓。
 
 ## 布局
 
