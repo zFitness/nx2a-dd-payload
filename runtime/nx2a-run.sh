@@ -12,4 +12,4 @@ done < env.txt
 export DM_ROOT="$PACK"
 [ -n "${DM_LANG:-}" ] && export DM_LANG
 mkdir -p "$PACK/run/platform/temp"
-exec -a game "$PACK/host/dmhost"
+exec -a game "$PACK/host/dmhost" "$PACK"
