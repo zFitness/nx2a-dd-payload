@@ -14,7 +14,6 @@ echo "== 阶梯 3: nx_extract（usage 输出即活）=="
 echo "== 阶梯 4: build.py --help =="
 "$NX2A_PAYLOAD/nxnative/dm/android/build.py" --help 2>&1 | head -1
 echo "== 阶梯 5: porter 全 7 阶段 =="
-"$NXROOT/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1" \
-  "$NXROOT/usr/bin/python3.13" "$NX2A_PAYLOAD/porter/phone_cli.py" port "$GAME" \
+python3 "$NX2A_PAYLOAD/porter/phone_cli.py" port "$GAME" \
   --app --progress json --firmware /root/.local/share/nx2a/firmware
 echo "== probe-exit=$? =="

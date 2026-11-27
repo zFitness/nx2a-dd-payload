@@ -43,3 +43,18 @@ rootfs libc 栈全过、linuxfs 栈 Bus error——**栈决定生死**。
 - 裁剪：FEX / Mesa / fxshmd / x86 multilib / 安卓 flavor 暂不构建
 - payload 二进制（dotnet/clang/cs-tools）的 PT_INTERP 改写是**新增步骤**
   （手机线靠"设备无 /lib → wrapper 改写"；DroidDeck 会话 /lib 存在，必须显式改写）
+
+
+## 最终决定（2026-11-27 深夜）
+
+FEX/x64-.NET 路线与 rootfs-借驻路线均放弃。定论：
+
+1. 会话树的死因分层：PT_INTERP 错配（apphost SIGBUS）、fxd 守卫（loader 拒绝树外
+   程序）、hook+python 组合缺陷（Bus error，DroidDeck 自家 python 也中招）、
+   未定位的被禁调用（linuxfs libc 在 copytree 路径上，hook off 也死）。
+2. adb root 树无过滤器：普通 payload 全 7 阶段实证 ✓（maliao1 → 包落库）。
+3. payload 定形 = 普通 aarch64 Linux 程序（本文 README）：root 树 ✓、任何
+   glibc ≥ 2.41 的盒子 ✓。DroidDeck 会话内点击构建待 DroidDeck 侧修复
+   （hook+python 证据链已备）或常驻构建服务。
+4. nexus：NX2A_LOADER/--library-path 方案已撤销（phone_port.py 回退）；
+   fex 探针产物（x64 runtime、IL 构建思路）记录在案备查。

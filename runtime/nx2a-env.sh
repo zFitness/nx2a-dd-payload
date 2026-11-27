@@ -1,25 +1,20 @@
-# nx2a-dd-payload 运行环境：source 本文件后 porter / build / cs-tools 全部可用。
-# 用法：. /root/.local/share/nx2a/roots/dd/rootfs/opt/nx2a/bin/nx2a-env.sh
-#
-# 每个 ELF 的 PT_INTERP 已在组装期改写为树内 loader：子进程直接 execve 即落在
-# 一致的补丁 glibc（2.41）上，无 loader/libc 错配，无需 NX2A_LOADER 前缀。
+# nx2a-dd-payload 运行环境：source 后 porter / build / cs-tools 全部可用。
+# 普通 Linux 语义：系统 python3 (>=3.11)、宿主机 ld.so/libc/Vulkan，无 rootfs。
+# 用法：. <payload>/bin/nx2a-env.sh
+NX2A_PAYLOAD=${NX2A_PAYLOAD:-/root/.local/share/nx2a/dd-payload}
 
-NX2A_PAYLOAD=${NX2A_PAYLOAD:-/root/.local/share/nx2a/roots/dd/rootfs/opt/nx2a}
-NXROOT=${NXROOT:-/root/.local/share/nx2a/roots/dd/rootfs}
+export LD_LIBRARY_PATH=$NX2A_PAYLOAD/pylibs      # capstone 裸名 dlopen（宿主 libc 不受影响）
+export PYTHONPATH=$NX2A_PAYLOAD:$NX2A_PAYLOAD/pylibs
+export PATH=$NX2A_PAYLOAD/toolchain/clang/bin:$NX2A_PAYLOAD/toolchain/bin:$NX2A_PAYLOAD/dotnet:$PATH
 
-export LD_LIBRARY_PATH=$NXROOT/usr/lib/aarch64-linux-gnu:$NXROOT/usr/lib
-export PYTHONHOME=$NXROOT/usr
-export PYTHONPATH=$NX2A_PAYLOAD/pylibs
-export PATH=$NX2A_PAYLOAD/wrappers:$NX2A_PAYLOAD/toolchain/clang/bin:$NX2A_PAYLOAD/toolchain/bin:$NXROOT/usr/bin:$PATH
+export TMPDIR=${TMPDIR:-/tmp/nx2a}
+mkdir -p "$TMPDIR" "${NX2A_HOME:-$HOME/.local/share/nx2a/nxhome}/nuget"
 
-export TMPDIR=${TMPDIR:-/root/.local/share/nx2a/tmp}
-mkdir -p "$TMPDIR" /root/.local/share/nx2a/runtimes /root/.local/share/nx2a/nxhome/nuget
-
-export NX2A_HOME=/root/.local/share/nx2a/nxhome
+export NX2A_HOME=${NX2A_HOME:-$HOME/.local/share/nx2a/nxhome}
 export NX2A_REPO=$NX2A_PAYLOAD
 export NX2A_TOOLCHAIN=$NX2A_PAYLOAD/toolchain
-export NX2A_PACK_DIR=${NX2A_PACK_DIR:-/root/.local/share/nx2a/library}
-export NX2A_WORK=${NX2A_WORK:-/root/.local/share/nx2a/work}
+export NX2A_PACK_DIR=${NX2A_PACK_DIR:-$HOME/.local/share/nx2a/library}
+export NX2A_WORK=${NX2A_WORK:-$HOME/.local/share/nx2a/work}
 export NX2A_HOST_OS=linux
 export NX2A_ON_DEVICE=1
 export NX2A_NX_EXTRACT=$NX2A_PAYLOAD/cs-tools/nx_extract
