@@ -33,6 +33,8 @@ bin/nx2a-env.sh                   # 运行环境
 ```sh
 . <payload>/bin/nx2a-env.sh
 nx2a-probe.sh [游戏文件]    # dotnet → clang → nx_extract → build.py → porter 全 7 阶段
+nx2a-build.sh [游戏ID]      # 重编 host（front_linux / dm 改动后的迭代循环）
+nx2a-run.sh <包目录>         # 启动已构建的包
 ```
 
 ## 已知边界
