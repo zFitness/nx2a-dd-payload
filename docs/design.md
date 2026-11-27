@@ -58,3 +58,21 @@ FEX/x64-.NET 路线与 rootfs-借驻路线均放弃。定论：
    （hook+python 证据链已备）或常驻构建服务。
 4. nexus：NX2A_LOADER/--library-path 方案已撤销（phone_port.py 回退）；
    fex 探针产物（x64 runtime、IL 构建思路）记录在案备查。
+
+
+## 会话树探针数据（2026-11-27 深夜，全部一次点击实测）
+
+| 探针 | 配置 | 结果 | 结论 |
+|---|---|---|---|
+| hook-test | 系统 python + hook on/off + 包内 dotnet --info | on: 死（历史）；off: 活 | 系统跑得了 --info， porter stage 1 仍死 |
+| poolmatrix C | 系统 python + hook + 线程池 | **Bus error** | DroidDeck 自家 python + 自家 hook 也崩（他们的 bug）|
+| pool_inner（dd-loader 探针 6）| rootfs python + 显式 loader + hook | **rc=0** | rootfs 栈 + hook 兼容 |
+| dd-matrix v3 | dd 树全部组件 × hook on/off，**PT_INTERP 直接 execve** | 10/10 SIGBUS | PT_INTERP 模式会话不可用 |
+| dd-loader 六连 | 全部组件 × **显式 loader** | clang ✓ buildpy ✓ pool ✓ py ✓（imports 需 pylibs）；dotnet ✗ SIGILL（apphost /proc/self/exe 拒绝）；nx ✗（DLL 在 loader 目录找）| 显式 loader 对非 apphost 全通 |
+| plain-port | hook off + 系统 python + pack 原样 | stage 1 "Bad system call" | linuxfs libc 在 copytree 路径有未覆盖被禁调用 |
+
+## 最终配置 = plain-port.sh（已交付）
+
+hook off（不需要）+ 系统 python + LD_LIBRARY_PATH=pylibs + pack 原样。
+adb root 树运行全 7 阶段 ✓（maliao1 包落库）；会话内点击构建不可解（见上表），
+待 DroidDeck 修复（自家 python + 自家 hook 的 Bus error 证据已备）或 root 侧常驻构建服务。
